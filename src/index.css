@@ -446,3 +446,159 @@ body {
     backdrop-filter: none;
   }
 }
+
+/* Lume: night glass. Day rules above are unchanged. Active only while data-lume="on". */
+:root[data-lume="on"] {
+  --lume-glass-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.015));
+  /* 0.55 is the top of the allowed 0.40–0.55 band. 0.48 misses 4.5:1 once this white gradient is on the plate. */
+  --lume-glass-scrim: rgba(12, 17, 20, 0.55);
+  --lume-blur: blur(28px) saturate(120%);
+  --lume-rim: 1px solid rgba(255, 255, 255, 0.16);
+  --lume-spec-top: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --lume-ground: #0c1114;
+  --lume-temp: #d9ffe9;
+  --lume-temp-shadow:
+    0 0 6px rgba(140, 255, 190, 0.75),
+    0 0 22px rgba(90, 255, 160, 0.35);
+  --lume-chip-bg: rgba(120, 255, 180, 0.06);
+  --lume-chip-border: 1px solid rgba(140, 255, 190, 0.35);
+  --lume-chip-text: #c9ffe0;
+  --lume-chip-shadow: 0 0 8px rgba(120, 255, 180, 0.6);
+  --lume-secondary: #8d9ba1;
+  --lume-fade: 400ms ease;
+  --lume-veil: 0.83;
+}
+
+:root[data-lume="on"] .page {
+  --ink: var(--lume-secondary);
+  --ink-2: var(--lume-secondary);
+  --ink-muted: var(--lume-secondary);
+  --chart: var(--lume-secondary);
+  --panel: rgba(12, 17, 20, 0.55);
+  --track: rgba(141, 155, 161, 0.28);
+}
+
+:root[data-lume="on"] .lume-veil {
+  background: rgba(12, 17, 20, var(--lume-veil, 0.83));
+}
+
+:root[data-lume="on"] .glass,
+:root[data-lume="on"] .glass.glass-solid,
+:root[data-lume="on"] .glass.sticky.sticky-answer {
+  background: var(--lume-glass-bg), var(--lume-glass-scrim);
+  -webkit-backdrop-filter: var(--lume-blur);
+  backdrop-filter: var(--lume-blur);
+  border: var(--lume-rim);
+  box-shadow:
+    var(--lume-spec-top),
+    0 1px 2px rgba(28, 25, 23, 0.06),
+    0 12px 28px rgba(25, 30, 20, 0.16),
+    0 28px 56px rgba(20, 25, 18, 0.14);
+  color: var(--lume-secondary);
+}
+
+:root[data-lume="on"] .glass::before {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+}
+
+:root[data-lume="on"] .glass::after {
+  background: transparent;
+}
+
+:root[data-lume="on"] .hour-scroll,
+:root[data-lume="on"] .panel {
+  background: var(--lume-glass-bg), var(--lume-glass-scrim);
+  -webkit-backdrop-filter: var(--lume-blur);
+  backdrop-filter: var(--lume-blur);
+  box-shadow: var(--lume-spec-top);
+  color: var(--lume-secondary);
+}
+
+:root[data-lume="on"] .temp {
+  color: var(--lume-temp);
+  text-shadow: var(--lume-temp-shadow);
+}
+
+:root[data-lume="on"] .warning-chip {
+  background: var(--lume-chip-bg);
+  border: var(--lume-chip-border);
+  color: var(--lume-chip-text);
+  text-shadow: var(--lume-chip-shadow);
+}
+
+:root[data-lume="on"] .secondary,
+:root[data-lume="on"] .hour-col,
+:root[data-lume="on"] .hour-col * {
+  color: var(--lume-secondary);
+  text-shadow: none;
+}
+
+:root[data-lume="on"] .now-btn,
+:root[data-lume="on"] .sample-badge,
+:root[data-lume="on"] .page [role="alert"] button {
+  border-color: rgba(141, 155, 161, 0.45);
+  background: rgba(12, 17, 20, 0.72);
+  color: var(--lume-secondary);
+  text-shadow: none;
+  box-shadow: none;
+}
+
+:root[data-lume="on"] .row {
+  border-top-color: rgba(141, 155, 161, 0.28);
+}
+
+:root[data-lume="on"] .hour-col.is-selected {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+:root[data-lume="on"] .tick {
+  background: #7d8c92;
+}
+
+:root[data-lume="on"] .tick.is-on,
+:root[data-lume="on"] .tick-stack.is-strong .tick.is-on {
+  background: var(--lume-secondary);
+}
+
+:root[data-lume="on"] .temp-line line {
+  stroke: var(--lume-secondary);
+}
+
+:root[data-lume="on"] .temp-line circle {
+  fill: var(--lume-secondary);
+}
+
+.page,
+.glass,
+.temp,
+.warning-chip,
+.secondary,
+.hour-scroll,
+.hour-col,
+.now-btn,
+.sample-badge,
+.lume-veil {
+  transition-property: color, background, background-color, border-color, box-shadow, text-shadow, backdrop-filter,
+    -webkit-backdrop-filter;
+  transition-duration: 400ms;
+  transition-timing-function: ease;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-lume="on"] .glass,
+  :root[data-lume="on"] .glass.glass-solid,
+  :root[data-lume="on"] .glass.sticky.sticky-answer,
+  :root[data-lume="on"] .hour-scroll,
+  :root[data-lume="on"] .panel {
+    background: #0c1114;
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  :root[data-lume="on"] .now-btn,
+  :root[data-lume="on"] .sample-badge,
+  :root[data-lume="on"] .page [role="alert"] button {
+    background: #0c1114;
+  }
+}

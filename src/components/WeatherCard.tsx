@@ -48,8 +48,8 @@ export function WeatherDetails({
   const heat = isHeatCaution(shown.temperature, shown.feels)
   return (
     <article id="details" className="glass glass-solid p-4 md:p-6" aria-label="รายละเอียดอากาศ">
-      <h2 data-measure="glass" className="font-display text-[20px] font-semibold text-[var(--ink)]">รายละเอียด</h2>
-      <p className="mt-1 text-[15px] text-[var(--ink)]">{hourStatusLabel(shown.role)} · {shown.clock}</p>
+      <h2 data-measure="glass" className="secondary font-display text-[20px] font-semibold text-[var(--ink)]">รายละเอียด</h2>
+      <p className="secondary mt-1 text-[15px] text-[var(--ink)]">{hourStatusLabel(shown.role)} · {shown.clock}</p>
       <div className="mt-2">
         <StatRow label="สูงสุด / ต่ำสุดวันนี้" value={`${Math.round(data.daily.tempMax)}° / ${Math.round(data.daily.tempMin)}°`} />
         {shown.humidity != null && <StatRow label="ความชื้น" value={`${Math.round(shown.humidity)}%`} />}
@@ -57,7 +57,7 @@ export function WeatherDetails({
         {shown.feels != null && <StatRow label="รู้สึกเหมือน" value={`${Math.round(shown.feels)}°`} />}
         {heat && shown.temperature != null && (
           <div className="mt-3">
-            <p className="caution is-heat">
+            <p className="caution is-heat warning-chip">
               <HeatIcon />
               <span>อากาศร้อนจัด {Math.round(shown.temperature)}° · หลบแดดและดื่มน้ำ</span>
             </p>
@@ -99,15 +99,15 @@ export function AnswerHero({
       <div className="flex items-center gap-3">
         <WeatherIcon scene={shown.scene} night={shown.night} className="mono-wx h-11 w-11 shrink-0" />
         <div className="min-w-0 flex-1">
-          <p className="font-label text-[15px] text-[var(--ink)]">{hourStatusLabel(shown.role)} · {shown.clock}</p>
+          <p className="secondary font-label text-[15px] text-[var(--ink)]">{hourStatusLabel(shown.role)} · {shown.clock}</p>
           <div className="flex items-baseline gap-2">
-            <span data-measure="hero" className="font-display tabular text-[40px] font-bold leading-none text-[var(--ink)]">{temp}</span>
-            <span data-measure="condition" className="truncate text-[15px] leading-snug text-[var(--ink)]">{shown.condition}</span>
+            <span data-measure="hero" className="temp font-display tabular text-[40px] font-bold leading-none text-[var(--ink)]">{temp}</span>
+            <span data-measure="condition" className="secondary truncate text-[15px] leading-snug text-[var(--ink)]">{shown.condition}</span>
           </div>
-          <p data-measure="body" className="mt-1 text-[15px] leading-snug text-[var(--ink)]">{summary}</p>
+          <p data-measure="body" className="secondary mt-1 text-[15px] leading-snug text-[var(--ink)]">{summary}</p>
           {badge && (
             <p className="mt-1">
-              <span data-measure="badge" className={`${cautionClass} px-2.5 py-1 text-[15px]`}>
+              <span data-measure="badge" className={`${cautionClass} warning-chip px-2.5 py-1 text-[15px]`}>
                 <DropIcon />
                 {badge}
               </span>
@@ -125,16 +125,16 @@ export function AnswerHero({
 
   return (
     <div className="mt-4">
-      <p className="font-label text-[15px] text-[var(--ink)]">{hourStatusLabel(shown.role)} · {shown.clock}</p>
+      <p className="secondary font-label text-[15px] text-[var(--ink)]">{hourStatusLabel(shown.role)} · {shown.clock}</p>
       <div className="mt-2 flex items-center gap-3">
         <WeatherIcon scene={shown.scene} night={shown.night} className="mono-wx h-20 w-20 shrink-0" />
-        <p data-measure="hero" className="font-display tabular text-[72px] font-bold leading-none text-[var(--ink)] min-[900px]:text-[88px]">{temp}</p>
+        <p data-measure="hero" className="temp font-display tabular text-[72px] font-bold leading-none text-[var(--ink)] min-[900px]:text-[88px]">{temp}</p>
       </div>
-      <p data-measure="condition" className="mt-3 text-[18px] leading-snug text-[var(--ink)]">{shown.condition}</p>
-      <p data-measure="body" className="mt-2 text-[16px] leading-snug text-[var(--ink)]">{summary}</p>
+      <p data-measure="condition" className="secondary mt-3 text-[18px] leading-snug text-[var(--ink)]">{shown.condition}</p>
+      <p data-measure="body" className="secondary mt-2 text-[16px] leading-snug text-[var(--ink)]">{summary}</p>
       {badge && (
         <p className="mt-3 text-[16px] font-semibold">
-          <span data-measure="badge" className={cautionClass}>
+          <span data-measure="badge" className={`${cautionClass} warning-chip`}>
             <DropIcon />
             {badge}
           </span>
@@ -152,7 +152,7 @@ export function AnswerHero({
 function StatRow({ label, value, icon }: { label: string; value: string; icon?: ReactNode }) {
   return (
     <div className="row">
-      <span data-measure="body" className="inline-flex items-center gap-2 text-[var(--ink)]">
+      <span data-measure="body" className="secondary inline-flex items-center gap-2 text-[var(--ink)]">
         {icon}
         {label}
       </span>

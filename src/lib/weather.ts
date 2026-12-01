@@ -65,8 +65,8 @@ export interface WeatherBundle {
   timeOfDay: TimeOfDay
   backgroundUrl: string
   fetchedAt: string
-  /** Open-Meteo current.is_day. True between sunrise and sunset. */
-  isDay: boolean
+  /** Open-Meteo current.is_day. Null when the field was missing — do not treat that as night. */
+  isDay: boolean | null
   sunrise: string | null
   sunset: string | null
   /** Local sunrise/sunset keyed by YYYY-MM-DD so tomorrow hours stay correct. */
@@ -437,6 +437,15 @@ function numOrNull(v: unknown): number | null {
   return Number.isFinite(n) ? n : null
 }
 
+/** 1 day, 0 night, null when Open-Meteo omitted is_day. */
+function dayFlag(v: unknown): boolean | null {
+  if (v == null || v === '') return null
+  const n = Number(v)
+  if (n === 1) return true
+  if (n === 0) return false
+  return null
+}
+
 function parsePayload(data: unknown): WeatherBundle {
   const d = data as {
     current: Record<string, number | string>
@@ -505,7 +514,7 @@ function parsePayload(data: unknown): WeatherBundle {
     weatherCode: num(d.daily.weather_code[0]),
   }
 
-  const isDay = num(d.current.is_day) === 1
+  const isDay = dayFlag(d.current.is_day)
   const sunrise = d.daily.sunrise?.[0] ?? null
   const sunset = d.daily.sunset?.[0] ?? null
   const sunByDate: Record<string, { sunrise: string; sunset: string }> = {}
