@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { useWeather } from './hooks/useWeather'
 import {
   formatBangkokNow,
@@ -32,6 +32,14 @@ import {
 } from './lib/forecastView'
 import { AnswerHero, WeatherDetails, WeatherSkeleton, type ShownWeather } from './components/WeatherCard'
 import { BrandMark } from './components/WeatherIcon'
+import {
+  bangkokWallToDate,
+  brightestRgb,
+  coverSourceRect,
+  decideLume,
+  veilAlphaForPhoto,
+  type Rgb,
+} from './lib/lume'
 
 const DEMO_CODE: Record<SceneKey, number> = {
   sunny: 0,
@@ -162,6 +170,28 @@ export default function App() {
       : (chosen?.hour ?? 12)
   const tint = shown ? timeTintFor(viewedTod, viewedHour) : 'day'
   const storm = demo.mode === 'calm' ? false : demo.mode === 'storm' || Boolean(shown?.storm)
+  const lumeDecision = useMemo(() => {
+    if (!displayData || !chosen) return decideLume({ storm })
+    if (viewingNow) {
+      return decideLume({
+        isDay: displayData.isDay,
+        hourIsDay: chosen.isDay,
+        sunrise: displayData.sunrise,
+        sunset: displayData.sunset,
+        now: new Date(),
+        storm,
+      })
+    }
+    const sun = displayData.sunByDate?.[chosen.time.slice(0, 10)]
+    return decideLume({
+      hourIsDay: chosen.isDay,
+      sunrise: sun?.sunrise ?? null,
+      sunset: sun?.sunset ?? null,
+      now: bangkokWallToDate(chosen.time),
+      storm,
+    })
+  }, [displayData, chosen, viewingNow, storm])
+  const lumeOn = lumeDecision.lume === 'on'
   const sample = Boolean(demo.scene || demo.tod || demo.mode || demo.fixture)
   const showStaleBanner = weather.status === 'error' && Boolean(weather.stale)
   const updatedLabel = displayData?.fetchedAt ? `อัปเดต ${formatUpdatedAt(displayData.fetchedAt)} น.` : null
@@ -217,11 +247,19 @@ export default function App() {
       page.style.setProperty('--scrim', scrim.toFixed(3))
       page.style.setProperty('--frost', frost.toFixed(3))
       page.setAttribute('data-lum', L.toFixed(3))
+      const bright = brightestBackdrop(img)
+      if (bright) page.style.setProperty('--lume-veil', veilAlphaForPhoto(bright).toFixed(3))
     }
     return () => {
       cancelled = true
     }
   }, [pageBg])
+
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    root.dataset.lume = lumeDecision.lume
+    root.dataset.storm = lumeDecision.storm
+  }, [lumeDecision.lume, lumeDecision.storm])
 
   useEffect(() => {
     const header = document.querySelector('[data-sticky]')
@@ -256,12 +294,20 @@ export default function App() {
       />
       <div className="time-tint pointer-events-none fixed inset-0" />
       <div
-        className="pointer-events-none fixed inset-0"
-        style={{
-          background: storm
-            ? 'linear-gradient(180deg, rgba(8,8,10,0.42) 0%, rgba(8,8,10,0.28) 40%, rgba(8,8,10,0.55) 100%)'
-            : 'linear-gradient(180deg, rgba(237,233,225,0.18) 0%, rgba(20,18,14,0.08) 42%, rgba(12,14,12,0.32) 100%)',
-        }}
+        className={lumeOn ? 'lume-veil pointer-events-none fixed inset-0' : 'pointer-events-none fixed inset-0'}
+        style={
+          storm
+            ? {
+                background:
+                  'linear-gradient(180deg, rgba(8,8,10,0.42) 0%, rgba(8,8,10,0.28) 40%, rgba(8,8,10,0.55) 100%)',
+              }
+            : lumeOn
+              ? undefined
+              : {
+                  background:
+                    'linear-gradient(180deg, rgba(237,233,225,0.18) 0%, rgba(20,18,14,0.08) 42%, rgba(12,14,12,0.32) 100%)',
+                }
+        }
       />
 
       <div className="relative z-[1] mx-auto max-w-[1100px] px-4 pb-10 pt-3 md:px-8 md:pt-6">
@@ -273,8 +319,8 @@ export default function App() {
             <div className="flex min-w-0 items-center gap-2">
               <BrandMark scene={markScene} night={markNight} />
               <div className="min-w-0">
-                <h1 className="font-display truncate text-[18px] font-semibold text-[var(--ink)]">อากาศโชคชัย</h1>
-                <p data-measure="meta" className="font-label text-[15px] text-[var(--ink-muted)]">นครราชสีมา</p>
+                <h1 className="secondary font-display truncate text-[18px] font-semibold text-[var(--ink)]">อากาศโชคชัย</h1>
+                <p data-measure="meta" className="secondary font-label text-[15px] text-[var(--ink-muted)]">นครราชสีมา</p>
               </div>
             </div>
             <div className="text-right">
@@ -350,4 +396,29 @@ export default function App() {
       </div>
     </div>
   )
+}
+
+/** Brightest pixel of the cover-cropped plate, matching the fixed background crop. */
+function brightestBackdrop(img: HTMLImageElement): Rgb | null {
+  const viewWidth = Math.max(1, window.innerWidth)
+  const viewHeight = Math.max(1, window.innerHeight)
+  if (!img.naturalWidth || !img.naturalHeight) return null
+  const mobile = window.matchMedia('(max-width: 767px)').matches
+  const rect = coverSourceRect(
+    img.naturalWidth,
+    img.naturalHeight,
+    viewWidth,
+    viewHeight,
+    mobile ? 0.55 : 0.5,
+    mobile ? 0.65 : 0.5,
+  )
+  const width = 48
+  const height = Math.max(8, Math.round(width * (viewHeight / viewWidth)))
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  if (!ctx) return null
+  ctx.drawImage(img, rect.sx, rect.sy, rect.sw, rect.sh, 0, 0, width, height)
+  return brightestRgb(ctx.getImageData(0, 0, width, height).data, width, height)
 }
