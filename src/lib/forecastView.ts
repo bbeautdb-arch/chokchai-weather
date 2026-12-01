@@ -56,6 +56,11 @@ export function rainTicksAreStrong(pct: number | null): boolean {
   return pct != null && pct >= 60
 }
 
+/** 59 stays grey. 60 and above use the warning bar color. */
+export function rainBarTone(pct: number | null): 'grey' | 'warning' {
+  return rainTicksAreStrong(pct) ? 'warning' : 'grey'
+}
+
 export interface WindowRain {
   pct: number | null
   when: string

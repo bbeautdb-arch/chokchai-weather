@@ -555,9 +555,14 @@ body {
   background: #7d8c92;
 }
 
-:root[data-lume="on"] .tick.is-on,
-:root[data-lume="on"] .tick-stack.is-strong .tick.is-on {
+:root[data-lume="on"] .tick.is-on {
   background: var(--lume-secondary);
+  box-shadow: none;
+}
+
+:root[data-lume="on"] .tick-stack.is-strong .tick.is-on {
+  background: var(--lume-chip-text);
+  box-shadow: none;
 }
 
 :root[data-lume="on"] .temp-line line {

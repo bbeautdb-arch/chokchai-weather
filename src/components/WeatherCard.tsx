@@ -48,7 +48,7 @@ export function WeatherDetails({
   const heat = isHeatCaution(shown.temperature, shown.feels)
   return (
     <article id="details" className="glass glass-solid p-4 md:p-6" aria-label="รายละเอียดอากาศ">
-      <h2 data-measure="glass" className="secondary font-display text-[20px] font-semibold text-[var(--ink)]">รายละเอียด</h2>
+      <h2 data-measure="glass" className="font-display text-[20px] font-semibold text-[var(--ink)]">รายละเอียด</h2>
       <p className="secondary mt-1 text-[15px] text-[var(--ink)]">{hourStatusLabel(shown.role)} · {shown.clock}</p>
       <div className="mt-2">
         <StatRow label="สูงสุด / ต่ำสุดวันนี้" value={`${Math.round(data.daily.tempMax)}° / ${Math.round(data.daily.tempMin)}°`} />

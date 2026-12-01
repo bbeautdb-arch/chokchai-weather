@@ -201,6 +201,23 @@ async function contrastOf(page, locator) {
   }
 }
 
+async function readBars(page) {
+  await page.locator('.hour-scroll').scrollIntoViewIfNeeded()
+  return page.evaluate(() =>
+    [...document.querySelectorAll('.hour-col')].slice(0, 6).map((col) => {
+      const labels = [...col.querySelectorAll('.font-label')].map((el) => el.textContent ?? '')
+      const on = col.querySelector('.tick.is-on')
+      const cs = on ? getComputedStyle(on) : null
+      return {
+        pct: labels[0] ?? '',
+        strong: col.querySelector('.tick-stack')?.classList.contains('is-strong') ?? false,
+        fill: cs?.backgroundColor ?? '',
+        shadow: cs?.boxShadow ?? '',
+      }
+    }),
+  )
+}
+
 function installClock(page, wall) {
   const utc = new Date(`${wall}:00+07:00`).toISOString()
   return page.addInitScript((iso) => {
@@ -275,12 +292,14 @@ for (const scene of scenes) {
     ['[data-sticky] [data-measure="badge"]', 'badge'],
     ['[data-measure="glass"]', 'details'],
   ]
-  const contrast = []
+  await page.screenshot({ path: `${out}/${scene.file}` })
+  const header = await contrastOf(page, page.locator('[data-measure="glass"]').first())
+  const contrast = [{ label: 'header', ...header }]
   for (const [sel, label] of targets) {
+    if (label === 'details') continue
     const hit = await contrastOf(page, page.locator(sel).first())
     if (hit) contrast.push({ label, ...hit })
   }
-  await page.screenshot({ path: `${out}/${scene.file}` })
   const row = { ...scene, state, contrast }
   report.push(row)
   console.log(scene.name, state.lume, state.storm, state.heroColor, state.blur)
@@ -288,7 +307,32 @@ for (const scene of scenes) {
   if (state.lume !== scene.expect.lume || state.storm !== scene.expect.storm) {
     throw new Error(`${scene.name} attributes ${state.lume}/${state.storm}`)
   }
+  if (!header || header.ratio < 4.5) throw new Error(`${scene.name} header contrast ${header?.ratio}`)
+  if (scene.name === 'night-rain') {
+    row.bars = await readBars(page)
+    console.log('night bars', JSON.stringify(row.bars))
+  }
 }
+
+await openScene({
+  name: 'day-threshold',
+  file: 'day-threshold-unused.png',
+  wall: '2026-12-01T10:30',
+  plate: 'partly-day-2',
+  expect: { lume: 'off', storm: 'off' },
+  current: {
+    temp: 31,
+    humidity: 62,
+    wind: 9,
+    code: 2,
+    cloud: 45,
+    isDay: 1,
+    prob: 10,
+    probs: { '2026-12-01T10:00': 59, '2026-12-01T11:00': 60 },
+  },
+})
+const dayBars = await readBars(page)
+console.log('day bars', JSON.stringify(dayBars))
 
 await openScene({
   ...scenes[1],
@@ -353,6 +397,23 @@ for (const row of worst) {
   if (row.lume !== 'on') failures.push(`${row.plate} lume off`)
   if ((row.meta?.ratio ?? 0) < 4.5) failures.push(`${row.plate} condition ${row.meta?.ratio}`)
   if ((row.temp?.ratio ?? 0) < 4.5) failures.push(`${row.plate} temp ${row.temp?.ratio}`)
+}
+const nightBars = report.find((row) => row.name === 'night-rain')?.bars ?? []
+for (const bar of nightBars) {
+  const pct = Number.parseInt(bar.pct, 10)
+  if (!Number.isFinite(pct)) continue
+  if (pct >= 60 && bar.fill.replace(/\s/g, '') !== 'rgb(201,255,224)') {
+    failures.push(`night ${bar.pct} fill ${bar.fill}`)
+  }
+  if (pct >= 60 && bar.shadow !== 'none') failures.push(`night ${bar.pct} glows`)
+  if (pct < 60 && bar.strong) failures.push(`night ${bar.pct} marked warning`)
+  if (pct < 60 && bar.fill.replace(/\s/g, '') === 'rgb(201,255,224)') failures.push(`night ${bar.pct} is mint`)
+}
+for (const bar of dayBars) {
+  const pct = Number.parseInt(bar.pct, 10)
+  const fill = bar.fill.replace(/\s/g, '')
+  if (pct === 59 && (bar.strong || fill === 'rgb(26,79,134)')) failures.push(`day 59 used warning ${bar.fill}`)
+  if (pct === 60 && fill !== 'rgb(26,79,134)') failures.push(`day 60 fill ${bar.fill}`)
 }
 if ((reducedContrast?.ratio ?? 0) < 4.5) failures.push(`reduced transparency ${reducedContrast?.ratio}`)
 if (reduced.blur && reduced.blur !== 'none') failures.push(`reduced transparency still blurs ${reduced.blur}`)

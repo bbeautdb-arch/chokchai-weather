@@ -4,8 +4,8 @@ import {
   formatHourLabel,
   hourRole,
   hourStatusLabel,
+  rainBarTone,
   rainTickCount,
-  rainTicksAreStrong,
   segmentDash,
   type HourRole,
 } from '../lib/forecastView'
@@ -124,7 +124,7 @@ export function HourlyChart({ points, nowTime, selectedTime, today, onSelect }: 
             const role: HourRole = hourRole(p, nowTime ?? '', today)
             const selected = p.time === active
             const ticks = rainTickCount(p.precipProb)
-            const strong = rainTicksAreStrong(p.precipProb)
+            const warning = rainBarTone(p.precipProb) === 'warning'
             const status = hourStatusLabel(role)
             return (
               <button
@@ -139,7 +139,7 @@ export function HourlyChart({ points, nowTime, selectedTime, today, onSelect }: 
                 <span className="font-display text-[16px] font-semibold tabular text-[var(--ink)]">
                   {p.temperature == null ? '—' : `${Math.round(p.temperature)}°`}
                 </span>
-                <span className={strong ? 'tick-stack is-strong' : 'tick-stack'} aria-hidden="true">
+                <span className={warning ? 'tick-stack is-strong' : 'tick-stack'} aria-hidden="true">
                   {Array.from({ length: 10 }, (_, i) => {
                     const on = ticks != null && i < ticks
                     return <i key={i} className={on ? 'tick is-on' : 'tick'} />

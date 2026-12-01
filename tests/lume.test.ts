@@ -217,5 +217,10 @@ describe('lume stylesheet', () => {
     assert.match(css, /transition:\s*none !important/)
     assert.match(css, /prefers-reduced-transparency:\s*reduce[\s\S]*#0c1114/)
     assert.doesNotMatch(css.slice(lumeAt), /animation:|@keyframes|pulse/)
+    assert.match(dayGlass, /\.tick-stack\.is-strong \.tick\.is-on \{\s*background: #1a4f86;/)
+    assert.match(
+      css.slice(lumeAt),
+      /\.tick-stack\.is-strong \.tick\.is-on \{\s*background: var\(--lume-chip-text\);\s*box-shadow: none;/,
+    )
   })
 })

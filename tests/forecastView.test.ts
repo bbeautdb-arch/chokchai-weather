@@ -9,6 +9,7 @@ import {
   clearSkyPhrase,
   freshnessLabel,
   nightSafeCopy,
+  rainBarTone,
   rainTickCount,
   rainTicksAreStrong,
   reconcileSelection,
@@ -52,6 +53,9 @@ describe('rain ticks', () => {
     assert.equal(rainTicksAreStrong(0), false)
     assert.equal(rainTicksAreStrong(59), false)
     assert.equal(rainTicksAreStrong(60), true)
+    assert.equal(rainBarTone(59), 'grey')
+    assert.equal(rainBarTone(60), 'warning')
+    assert.equal(rainBarTone(null), 'grey')
     assert.equal(rainTicksAreStrong(100), true)
     assert.equal(finiteNumber(undefined), null)
   })
